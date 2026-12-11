@@ -6,9 +6,6 @@ import java.util.Arrays;
 
 import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
-/**
- * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- */
 public final class FileChooserUtils {
 
     private static FileChooser instance;
@@ -21,9 +18,6 @@ public final class FileChooserUtils {
         }
     }
 
-    /**
-     * Constructor is not needed. Hide it!
-     */
     private FileChooserUtils() {
         // Never used
     }
@@ -78,13 +72,7 @@ public final class FileChooserUtils {
     }
 
     /**
-     * Erzeugt einen Dateirequester
-     * 
-     * @param title  Titel
-     * @param button Buttonname
-     * @param ff     Dateiendungsfilter
-     * @param parent UEbergeordnetes Fenster
-     * @return Dateiname oder null
+     * @return {@code null} if no file was chosen
      */
     public static synchronized String openFile(final Window parent, final String title, SimpleFileFilter... ff) {
         validateDirectory();
@@ -122,15 +110,6 @@ public final class FileChooserUtils {
         return appendSuffixIfNecessary(filenames, ff);
     }
 
-    /**
-     * /** Erzeugt einen Dateirequester
-     * 
-     * @param title  Titel
-     * @param button Buttonname
-     * @param ff     Dateiendungsfilter
-     * @param parent UEbergeordnetes Fenster
-     * @return Dateiname oder null
-     */
     public static synchronized String[] openFiles(final Window parent, final String title,
             final SimpleFileFilter... ff) {
         validateDirectory();
@@ -141,14 +120,6 @@ public final class FileChooserUtils {
         return appendSuffixIfNecessary(filenames, ff);
     }
 
-    /**
-     * Zeigt einen Verzeichnisrequester
-     * 
-     * @param title  Titel
-     * @param button Buttonbeschriftung
-     * @param parent UEbergeordnetes Fenster
-     * @return Verzeichnisname
-     */
     public static synchronized String chooseDirectory(final Window parent) {
         validateDirectory();
         String dir = instance.chooseDirectory(directory,parent);

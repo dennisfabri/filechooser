@@ -52,8 +52,7 @@ class SynchronousJFXFileChooser {
      * @param <T>    the return type of the method, usually File or List&lt;File&gt;
      * @param method a function calling one of the dialog-showing methods
      * @return whatever the method returns
-     * @see #showDialog(java.util.function.Function, long,
-     * java.util.concurrent.TimeUnit)
+     * @see #showDialog(Window, BiFunction, long, TimeUnit)
      */
     public <T> T showDialog(Window parent, BiFunction<FileChooser, Stage, T> method) {
         return showDialog(parent, method, 1, TimeUnit.SECONDS);
@@ -124,8 +123,7 @@ class SynchronousJFXFileChooser {
      * Shows a FileChooser using FileChooser.showOpenDialog().
      *
      * @return the return value of FileChooser.showOpenDialog()
-     * @see #showDialog(java.util.function.Function, long,
-     * java.util.concurrent.TimeUnit)
+     * @see #showDialog(Window, BiFunction, long, TimeUnit)
      */
     public File showOpenDialog(Window parent) {
         return showDialog(parent, FileChooser::showOpenDialog);
@@ -135,8 +133,7 @@ class SynchronousJFXFileChooser {
      * Shows a FileChooser using FileChooser.showSaveDialog().
      *
      * @return the return value of FileChooser.showSaveDialog()
-     * @see #showDialog(java.util.function.Function, long,
-     * java.util.concurrent.TimeUnit)
+     * @see #showDialog(Window, BiFunction, long, TimeUnit)
      */
     public File showSaveDialog(Window parent) {
         return showDialog(parent, FileChooser::showSaveDialog);
@@ -146,8 +143,7 @@ class SynchronousJFXFileChooser {
      * Shows a FileChooser using FileChooser.showOpenMultipleDialog().
      *
      * @return the return value of FileChooser.showOpenMultipleDialog()
-     * @see #showDialog(java.util.function.Function, long,
-     * java.util.concurrent.TimeUnit)
+     * @see #showDialog(Window, BiFunction, long, TimeUnit)
      */
     public List<File> showOpenMultipleDialog(Window parent) {
         return showDialog(parent, FileChooser::showOpenMultipleDialog);
