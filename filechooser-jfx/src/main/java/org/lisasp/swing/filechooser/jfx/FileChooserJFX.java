@@ -13,11 +13,6 @@ import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 import javafx.application.Platform;
 import javafx.stage.FileChooser.ExtensionFilter;
 
-/**
- * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
- * @author Dennis Fabri
- */
 public class FileChooserJFX implements FileChooser {
 
     static {
@@ -56,12 +51,6 @@ public class FileChooserJFX implements FileChooser {
                 Arrays.stream(f.getSuffixes()).map(fx -> "*" + fx).toArray(String[]::new));
     }
 
-    /**
-     * Zeigt einen Verzeichnisrequester
-     * 
-     * @param parent Uebergeordnetes Fenster
-     * @return Verzeichnisname
-     */
     @Override
     public synchronized String chooseDirectory(String dir, final Window parent) {
         SynchronousJFXDirectoryChooser chooser = new SynchronousJFXDirectoryChooser(() -> {

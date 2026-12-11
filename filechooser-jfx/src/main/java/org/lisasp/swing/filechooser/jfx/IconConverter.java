@@ -34,12 +34,6 @@ class IconConverter {
         return parent;
     }
 
-    /**
-     * Converts a given Image into a BufferedImage
-     *
-     * @param img The Image to be converted
-     * @return The converted BufferedImage
-     */
     private static BufferedImage toBufferedImage(java.awt.Image img) {
         if (img instanceof BufferedImage) {
             return (BufferedImage) img;

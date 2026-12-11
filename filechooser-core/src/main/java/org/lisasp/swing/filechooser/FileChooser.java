@@ -24,11 +24,5 @@ public interface FileChooser {
 
     String saveFile(String title, SimpleFileFilter[] ff, String directory, Window parent);
 
-    /**
-     * Zeigt einen Verzeichnisrequester
-     * 
-     * @param window parent window
-     * @return Verzeichnisname
-     */
     String chooseDirectory(String directory, Window parent);
 }

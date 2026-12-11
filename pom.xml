@@ -141,6 +141,9 @@
                 <version>${maven-compiler-plugin.version}</version>
                 <configuration>
                     <release>${java.version}</release>
+                    <compilerArgs>
+                        <arg>-Xdoclint:accessibility/private,html/private,reference/private,syntax/private</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>

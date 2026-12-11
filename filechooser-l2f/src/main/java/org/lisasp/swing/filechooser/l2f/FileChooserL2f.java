@@ -11,11 +11,6 @@ import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
 import com.l2fprod.common.directorychooser.JDirectoryChooser;
 
-/**
- * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
- * @author Dennis Fabri
- */
 public class FileChooserL2f implements FileChooser {
 
     private synchronized String[] openFiles(final String title, String button, SimpleFileFilter[] ff,
@@ -89,14 +84,6 @@ public class FileChooserL2f implements FileChooser {
         return null;
     }
 
-    /**
-     * Zeigt einen Verzeichnisrequester
-     * 
-     * @param title  Titel
-     * @param button Buttonbeschriftung
-     * @param parent UEbergeordnetes Fenster
-     * @return Verzeichnisname
-     */
     @Override
     public synchronized String chooseDirectory(String dir, final Window parent) {
         JDirectoryChooser chooser = new JDirectoryChooser(dir);

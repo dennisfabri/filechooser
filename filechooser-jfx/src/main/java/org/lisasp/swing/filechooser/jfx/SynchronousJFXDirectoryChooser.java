@@ -47,11 +47,7 @@ class SynchronousJFXDirectoryChooser {
      * Waits for one second for the dialog-showing task to start in the JavaFX event
      * thread, then throws an IllegalStateException if it didn't start.
      *
-     * @param <T>    the return type of the method, usually File or List&lt;File&gt;
-     * @param method a function calling one of the dialog-showing methods
-     * @return whatever the method returns
-     * @see #showDialog(java.util.function.Function, long,
-     * java.util.concurrent.TimeUnit)
+     * @see #showDialog(Window, long, TimeUnit)
      */
     public File showDialog(Window parent) {
         return showDialog(parent, 1, TimeUnit.SECONDS);
@@ -75,8 +71,6 @@ class SynchronousJFXDirectoryChooser {
      * status is set.
      * </p>
      *
-     * @param <T>     return type (usually File or List&lt;File&gt;)
-     * @param method  a function that calls the desired FileChooser method
      * @param timeout time to wait for Platform.runLater() to <em>start</em> the
      *                dialog-showing task (once started, it is allowed to run as
      *                long as needed)
