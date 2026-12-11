@@ -1,6 +1,3 @@
-/*
- * Created on 05.02.2004
- */
 package org.lisasp.swing.filechooser.filefilter;
 
 import java.io.File;
