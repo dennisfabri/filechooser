@@ -13,8 +13,6 @@ import com.l2fprod.common.directorychooser.JDirectoryChooser;
 
 /**
  * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
- * @author Dennis Fabri
  */
 public class FileChooserL2f implements FileChooser {
 

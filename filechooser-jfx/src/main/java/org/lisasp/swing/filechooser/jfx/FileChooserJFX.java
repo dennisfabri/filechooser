@@ -15,8 +15,6 @@ import javafx.stage.FileChooser.ExtensionFilter;
 
 /**
  * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
- * @author Dennis Fabri
  */
 public class FileChooserJFX implements FileChooser {
 

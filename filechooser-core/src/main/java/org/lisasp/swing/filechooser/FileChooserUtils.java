@@ -8,8 +8,6 @@ import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
 /**
  * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
- * @author Dennis Fabri
  */
 public final class FileChooserUtils {
 

@@ -6,9 +6,6 @@ import java.util.LinkedList;
 
 import javax.swing.filechooser.FileFilter;
 
-/**
- * @author Dennis
- */
 public class SimpleFileFilter extends FileFilter implements FilenameFilter {
 
     public static SimpleFileFilter[] createFilterArray(String[] names, String[] suffixes) {
