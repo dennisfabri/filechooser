@@ -1,4 +1,4 @@
-package org.lisasp.swing.filechooser.l2f;
+package org.lisasp.swing.filechooser.swing;
 
 import java.awt.Window;
 import java.io.File;
@@ -9,14 +9,13 @@ import javax.swing.JFileChooser;
 import org.lisasp.swing.filechooser.FileChooser;
 import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
-import com.l2fprod.common.directorychooser.JDirectoryChooser;
-
 /**
- * Bietet Dialoge zum Auswaehlen von Dateien und Verzeichnissen.
- * 
+ * Uses the Swing {@link JFileChooser} for files and directories. It works on every platform and is used as the last
+ * fallback.
+ *
  * @author Dennis Fabri
  */
-public class FileChooserL2f implements FileChooser {
+public class FileChooserSwing implements FileChooser {
 
     private synchronized String[] openFiles(final String title, String button, SimpleFileFilter[] ff,
             final boolean singleSelection, String dir, final Window parent) {
@@ -99,9 +98,10 @@ public class FileChooserL2f implements FileChooser {
      */
     @Override
     public synchronized String chooseDirectory(String dir, final Window parent) {
-        JDirectoryChooser chooser = new JDirectoryChooser(dir);
-        int choice = chooser.showOpenDialog(parent);
-        if (choice == JFileChooser.CANCEL_OPTION) {
+        JFileChooser chooser = new JFileChooser(dir);
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        chooser.setAcceptAllFileFilterUsed(false);
+        if (chooser.showOpenDialog(parent) != JFileChooser.APPROVE_OPTION || chooser.getSelectedFile() == null) {
             return null;
         }
         return chooser.getSelectedFile().getAbsolutePath();

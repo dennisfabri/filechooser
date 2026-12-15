@@ -6,6 +6,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.lisasp.swing.filechooser.FileChooserFailedException;
+
 import javafx.stage.DirectoryChooser;
 import javafx.stage.Stage;
 
@@ -45,7 +47,7 @@ class SynchronousJFXDirectoryChooser {
      * Shows the FileChooser dialog by calling the provided method.
      * <p>
      * Waits for one second for the dialog-showing task to start in the JavaFX event
-     * thread, then throws an IllegalStateException if it didn't start.
+     * thread, then throws a FileChooserFailedException if it didn't start.
      *
      * @param <T>    the return type of the method, usually File or List&lt;File&gt;
      * @param method a function calling one of the dialog-showing methods
@@ -82,8 +84,10 @@ class SynchronousJFXDirectoryChooser {
      *                long as needed)
      * @param unit    the time unit of the timeout argument
      * @return whatever the method returns
-     * @throws IllegalStateException if Platform.runLater() fails to start the
-     *                               dialog-showing task within the given timeout
+     * @throws FileChooserFailedException if the dialog fails, e.g. if
+     *                                    Platform.runLater() fails to start the
+     *                                    dialog-showing task within the given
+     *                                    timeout
      */
     public File showDialog(Window parent, long timeout, TimeUnit unit) {
         if (parent == null) {
@@ -111,13 +115,11 @@ class SynchronousJFXDirectoryChooser {
         SynchronousJFXCaller<File> caller = new SynchronousJFXCaller<>(task);
         try {
             return caller.call(parent, timeout, unit);
-        } catch (RuntimeException | Error ex) {
-            throw ex;
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return null;
         } catch (Exception ex) {
-            throw new AssertionError("Got unexpected checked exception from" + " SynchronousJFXCaller.call()", ex);
+            throw new FileChooserFailedException("JavaFX directory dialog failed", ex);
         }
     }
 }

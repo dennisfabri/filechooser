@@ -109,9 +109,6 @@ class SynchronousJFXCaller<T> {
                 }
             }
 
-            Point location = parent.getLocationOnScreen();
-            Dimension size = parent.getSize();
-
             Stage stage = new Stage();
             try {
                 Optional<Image[]> icons = new IconConverter().getIcons(parent);
@@ -127,15 +124,16 @@ class SynchronousJFXCaller<T> {
                 double fxWidth = 1.0;
                 double fxHeight = 1.0;
 
-                // Berechne zentrierte Position
-                double x = location.x + (size.width - fxWidth) / 2;
-                double y = location.y + (size.height - fxHeight) / 2;
-
-                // Setze Position und Größe des Stages
-                stage.setX(x);
-                stage.setY(y);
                 stage.setWidth(fxWidth);
                 stage.setHeight(fxHeight);
+                if (parent == null) {
+                    stage.centerOnScreen();
+                } else {
+                    Point location = parent.getLocationOnScreen();
+                    Dimension size = parent.getSize();
+                    stage.setX(location.x + (size.width - fxWidth) / 2);
+                    stage.setY(location.y + (size.height - fxHeight) / 2);
+                }
                 stage.show();
 
                 return callable.apply(stage);

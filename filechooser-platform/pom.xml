@@ -24,7 +24,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.lisasp.swing</groupId>
-			<artifactId>filechooser-l2f</artifactId>
+			<artifactId>filechooser-swing</artifactId>
 		</dependency>
 	</dependencies>
 </project>

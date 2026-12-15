@@ -17,7 +17,7 @@
     <modules>
         <module>filechooser-core</module>
         <module>filechooser-jfx</module>
-        <module>filechooser-l2f</module>
+        <module>filechooser-swing</module>
         <module>filechooser-dbus</module>
         <module>filechooser-awt</module>
         <module>filechooser-platform</module>
@@ -32,7 +32,6 @@
 
         <!-- Dependencies: compile & runtime -->
         <javafx.version>25.0.4</javafx.version>
-        <l2fprod.version>7.4.0-SNAPSHOT</l2fprod.version>
         <dbus-java.version>5.2.2</dbus-java.version>
 
         <!-- Dependencies: test -->
@@ -81,7 +80,7 @@
             </dependency>
             <dependency>
                 <groupId>org.lisasp.swing</groupId>
-                <artifactId>filechooser-l2f</artifactId>
+                <artifactId>filechooser-swing</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -105,11 +104,6 @@
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-controls</artifactId>
                 <version>${javafx.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.lisasp.legacy</groupId>
-                <artifactId>l2fprod-common-directorychooser</artifactId>
-                <version>${l2fprod.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.hypfvieh</groupId>

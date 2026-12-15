@@ -31,4 +31,13 @@ public interface FileChooser {
      * @return Verzeichnisname
      */
     String chooseDirectory(String directory, Window parent);
+
+    /**
+     * @param type what is to be chosen
+     * @return whether this file chooser can choose the given type; {@link SafeFileChooser.Builder} leaves out file
+     *         choosers that cannot
+     */
+    default boolean isSupported(ChooserType type) {
+        return true;
+    }
 }
