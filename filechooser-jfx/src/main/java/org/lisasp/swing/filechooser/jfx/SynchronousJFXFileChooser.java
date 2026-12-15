@@ -8,6 +8,8 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.lisasp.swing.filechooser.FileChooserFailedException;
+
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
@@ -47,7 +49,7 @@ class SynchronousJFXFileChooser {
      * Shows the FileChooser dialog by calling the provided method.
      * <p>
      * Waits for one second for the dialog-showing task to start in the JavaFX event
-     * thread, then throws an IllegalStateException if it didn't start.
+     * thread, then throws a FileChooserFailedException if it didn't start.
      *
      * @param <T>    the return type of the method, usually File or List&lt;File&gt;
      * @param method a function calling one of the dialog-showing methods
@@ -83,8 +85,10 @@ class SynchronousJFXFileChooser {
      *                long as needed)
      * @param unit    the time unit of the timeout argument
      * @return whatever the method returns
-     * @throws IllegalStateException if Platform.runLater() fails to start the
-     *                               dialog-showing task within the given timeout
+     * @throws FileChooserFailedException if the dialog fails, e.g. if
+     *                                    Platform.runLater() fails to start the
+     *                                    dialog-showing task within the given
+     *                                    timeout
      */
     public <T> T showDialog(Window parent, BiFunction<FileChooser, Stage, T> method, long timeout, TimeUnit unit) {
         if (parent == null) {
@@ -115,7 +119,7 @@ class SynchronousJFXFileChooser {
             Thread.currentThread().interrupt();
             return null;
         } catch (Exception ex) {
-            throw new AssertionError("Got unexpected checked exception from SynchronousJFXCaller.call()", ex);
+            throw new FileChooserFailedException("JavaFX file dialog failed", ex);
         }
     }
 

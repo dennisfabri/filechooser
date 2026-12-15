@@ -3,8 +3,8 @@ package org.lisasp.swing.filechooser.platform;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import org.junit.jupiter.api.Test;
+import org.lisasp.swing.filechooser.FileChooserFailedException;
 import org.lisasp.swing.filechooser.SafeFileChooser;
-import org.lisasp.swing.filechooser.l2f.FileChooserL2f;
 
 class PlatformFileChooserTest {
 
@@ -14,7 +14,26 @@ class PlatformFileChooserTest {
     }
 
     @Test
-    void otherSystemsUseTheSwingChooser() {
-        assertInstanceOf(FileChooserL2f.class, PlatformFileChooser.create("Mac OS X"));
+    void macUsesTheAwtDialogWithFallback() {
+        assertInstanceOf(SafeFileChooser.class, PlatformFileChooser.create("Mac OS X"));
+    }
+
+    @Test
+    void otherSystemsAreTreatedLikeLinux() {
+        assertInstanceOf(SafeFileChooser.class, PlatformFileChooser.create("FreeBSD"));
+    }
+
+    @Test
+    void windowsFallsBackToSwingIfJavaFxCannotStart() {
+        assertInstanceOf(SafeFileChooser.class, PlatformFileChooser.windows(() -> {
+            throw new FileChooserFailedException("JavaFX could not be started", null);
+        }));
+    }
+
+    @Test
+    void windowsWithoutJavaFxLibrariesFallsBackToSwing() {
+        assertInstanceOf(SafeFileChooser.class, PlatformFileChooser.windows(() -> {
+            throw new NoClassDefFoundError("javafx/application/Platform");
+        }));
     }
 }

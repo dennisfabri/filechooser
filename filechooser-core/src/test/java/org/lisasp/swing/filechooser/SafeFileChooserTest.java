@@ -2,9 +2,11 @@ package org.lisasp.swing.filechooser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.awt.Window;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
@@ -15,7 +17,10 @@ class SafeFileChooserTest {
     private final StubFileChooser second = new StubFileChooser("second");
     private final StubFileChooser last = new StubFileChooser("last");
 
-    private final SafeFileChooser chooser = new SafeFileChooser(first, second, last);
+    private final SafeFileChooser chooser = SafeFileChooser.builder()
+                                                           .files(first, second, last)
+                                                           .directories(first, second, last)
+                                                           .build();
 
     @Test
     void firstFileChooserIsUsed() {
@@ -25,49 +30,97 @@ class SafeFileChooserTest {
 
     @Test
     void failedRequestIsRepeatedWithNextFileChooser() {
-        first.failing = true;
+        first.failure = () -> new FileChooserFailedException("first failed", null);
 
         assertEquals("second", chooser.saveFile("", null, null, null));
     }
 
     @Test
-    void failedFileChooserIsNotUsedAgain() {
-        first.failing = true;
-        chooser.openFile("", null, null, null);
-        first.failing = false;
+    void otherRuntimeExceptionsAlsoSwitch() {
+        first.failure = () -> new IllegalStateException("first failed");
 
-        assertEquals("second", chooser.chooseDirectory(null, null));
+        assertEquals("second", chooser.openFile("", null, null, null));
+    }
+
+    @Test
+    void failedFileChooserIsNotUsedAgainForFiles() {
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        chooser.openFile("", null, null, null);
+        first.failure = null;
+
+        assertEquals("second", chooser.saveFile("", null, null, null));
         assertEquals(1, first.calls);
     }
 
     @Test
+    void fileFailureDoesNotSwitchDirectories() {
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        chooser.openFile("", null, null, null);
+        first.failure = null;
+
+        assertEquals("first", chooser.chooseDirectory(null, null));
+    }
+
+    @Test
+    void directoryFailureDoesNotSwitchFiles() {
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        assertEquals("second", chooser.chooseDirectory(null, null));
+        first.failure = null;
+
+        assertEquals("first", chooser.openFile("", null, null, null));
+    }
+
+    @Test
     void severalFailuresSwitchFurther() {
-        first.failing = true;
-        second.failing = true;
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        second.failure = () -> new FileChooserFailedException("second failed", null);
 
         assertEquals("last", chooser.openFiles("", null, null, null)[0]);
     }
 
     @Test
     void failureOfLastFileChooserIsPassedOn() {
-        first.failing = true;
-        second.failing = true;
-        last.failing = true;
+        FileChooserFailedException failure = new FileChooserFailedException("last failed", null);
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        second.failure = () -> new FileChooserFailedException("second failed", null);
+        last.failure = () -> failure;
 
-        assertThrows(FileChooserFailedException.class, () -> chooser.openFile("", null, null, null));
+        assertSame(failure, assertThrows(FileChooserFailedException.class, () -> chooser.openFile("", null, null, null)));
+    }
+
+    @Test
+    void otherFailureOfLastFileChooserIsWrapped() {
+        IllegalStateException failure = new IllegalStateException("last failed");
+        SafeFileChooser single = SafeFileChooser.builder().files(last).directories(last).build();
+        last.failure = () -> failure;
+
+        FileChooserFailedException thrown = assertThrows(FileChooserFailedException.class,
+                                                         () -> single.openFile("", null, null, null));
+        assertSame(failure, thrown.getCause());
     }
 
     @Test
     void lastFileChooserIsKeptAfterItFailed() {
-        first.failing = true;
-        second.failing = true;
-        last.failing = true;
+        first.failure = () -> new FileChooserFailedException("first failed", null);
+        second.failure = () -> new FileChooserFailedException("second failed", null);
+        last.failure = () -> new FileChooserFailedException("last failed", null);
         assertThrows(FileChooserFailedException.class, () -> chooser.openFile("", null, null, null));
-        last.failing = false;
+        last.failure = null;
 
         assertEquals("last", chooser.openFile("", null, null, null));
         assertEquals(1, first.calls);
         assertEquals(1, second.calls);
+    }
+
+    @Test
+    void selectionErrorIsPassedOnWithoutSwitching() {
+        FileSelectionException failure = new FileSelectionException("not readable", null);
+        first.failure = () -> failure;
+
+        assertSame(failure, assertThrows(FileSelectionException.class, () -> chooser.openFile("", null, null, null)));
+        first.failure = null;
+        assertEquals("first", chooser.openFile("", null, null, null));
+        assertEquals(0, second.calls);
     }
 
     @Test
@@ -81,14 +134,44 @@ class SafeFileChooserTest {
     }
 
     @Test
-    void atLeastOneFileChooserIsRequired() {
-        assertThrows(IllegalArgumentException.class, () -> new SafeFileChooser());
+    void unsupportedFileChooserIsLeftOut() {
+        first.directories = false;
+
+        assertEquals("second", chooser().files(first, second).directories(first, second).build().chooseDirectory(null, null));
+        assertEquals(0, first.calls);
+    }
+
+    @Test
+    void missingFileChainFails() {
+        assertThrows(IllegalStateException.class, () -> chooser().directories(first).build());
+    }
+
+    @Test
+    void missingDirectoryChainFails() {
+        assertThrows(IllegalStateException.class, () -> chooser().files(first).build());
+    }
+
+    @Test
+    void chainWithOnlyUnsupportedFileChoosersFails() {
+        first.directories = false;
+
+        assertThrows(IllegalStateException.class, () -> chooser().files(first).directories(first).build());
+    }
+
+    @Test
+    void nullFileChooserIsRejected() {
+        assertThrows(NullPointerException.class, () -> chooser().files((FileChooser) null));
+    }
+
+    private static SafeFileChooser.Builder chooser() {
+        return SafeFileChooser.builder();
     }
 
     private static final class StubFileChooser implements FileChooser {
         private final String result;
-        private boolean failing;
+        private Supplier<RuntimeException> failure;
         private boolean cancelling;
+        private boolean directories = true;
         private int calls;
 
         StubFileChooser(String result) {
@@ -97,10 +180,15 @@ class SafeFileChooserTest {
 
         private String choose() {
             calls++;
-            if (failing) {
-                throw new FileChooserFailedException(result + " failed", null);
+            if (failure != null) {
+                throw failure.get();
             }
             return cancelling ? null : result;
+        }
+
+        @Override
+        public boolean isSupported(ChooserType type) {
+            return type == ChooserType.FILE || directories;
         }
 
         @Override

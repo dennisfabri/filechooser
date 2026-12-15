@@ -7,17 +7,11 @@
 		<artifactId>filechooser</artifactId>
 		<version>1.0.0-SNAPSHOT</version>
 	</parent>
-	<artifactId>filechooser-l2f</artifactId>
+	<artifactId>filechooser-swing</artifactId>
 
 	<dependencies>
 		<dependency>
 			<groupId>org.lisasp.swing</groupId>
 			<artifactId>filechooser-core</artifactId>
-		</dependency>
-
-		<dependency>
-			<groupId>org.lisasp.legacy</groupId>
-			<artifactId>l2fprod-common-directorychooser</artifactId>
-		</dependency>
-	</dependencies>
+		</dependency>	</dependencies>
 </project>

@@ -8,25 +8,55 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 import org.lisasp.swing.filechooser.FileChooser;
+import org.lisasp.swing.filechooser.FileChooserFailedException;
 import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
 import javafx.application.Platform;
 import javafx.stage.FileChooser.ExtensionFilter;
 
+/**
+ * JavaFX is started by the constructor, so that the first dialog opens without delay. Technical failures are thrown
+ * as {@link FileChooserFailedException}.
+ */
 public class FileChooserJFX implements FileChooser {
 
-    static {
-        try {
-            final CountDownLatch latch = new CountDownLatch(1);
+    private static final long STARTUP_TIMEOUT_SECONDS = 5;
 
+    private static boolean started;
+
+    /**
+     * Starts JavaFX unless it is running already.
+     *
+     * @throws FileChooserFailedException if JavaFX cannot be started
+     */
+    public FileChooserJFX() {
+        startPlatform();
+    }
+
+    private static synchronized void startPlatform() {
+        if (started) {
+            return;
+        }
+        CountDownLatch latch = new CountDownLatch(1);
+        try {
             Platform.setImplicitExit(false);
             Platform.startup(latch::countDown);
-            if (!latch.await(5L, TimeUnit.SECONDS)) {
-                throw new ExceptionInInitializerError();
-            }
-        } catch (InterruptedException ex) {
-            ex.printStackTrace();
+        } catch (IllegalStateException alreadyRunning) {
+            // Started elsewhere in this application
+            latch.countDown();
+        } catch (RuntimeException | LinkageError e) {
+            throw new FileChooserFailedException("JavaFX could not be started", e);
         }
+        try {
+            if (!latch.await(STARTUP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                throw new FileChooserFailedException(
+                        "JavaFX did not start within " + STARTUP_TIMEOUT_SECONDS + " seconds", null);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new FileChooserFailedException("Interrupted while starting JavaFX", e);
+        }
+        started = true;
     }
 
     @Override

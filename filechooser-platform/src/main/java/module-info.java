@@ -5,5 +5,5 @@ module org.lisasp.swing.filechooser.platform {
     requires org.lisasp.swing.filechooser.jfx;
     requires org.lisasp.swing.filechooser.dbus;
     requires org.lisasp.swing.filechooser.awt;
-    requires org.lisasp.swing.filechooser.l2f;
+    requires org.lisasp.swing.filechooser.swing;
 }
