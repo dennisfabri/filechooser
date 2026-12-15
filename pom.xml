@@ -20,6 +20,7 @@
         <module>filechooser-l2f</module>
         <module>filechooser-dbus</module>
         <module>filechooser-awt</module>
+        <module>filechooser-platform</module>
     </modules>
 
     <properties>
@@ -92,6 +93,11 @@
             <dependency>
                 <groupId>org.lisasp.swing</groupId>
                 <artifactId>filechooser-awt</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.lisasp.swing</groupId>
+                <artifactId>filechooser-platform</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
