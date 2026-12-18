@@ -31,7 +31,7 @@
         <maven.min.version>3.9.0</maven.min.version>
 
         <!-- Dependencies: compile & runtime -->
-        <javafx.version>25.0.4</javafx.version>
+        <javafx.version>25.0.5.1</javafx.version>
         <dbus-java.version>5.2.2</dbus-java.version>
 
         <!-- Dependencies: test -->
@@ -39,9 +39,9 @@
 
         <!-- Plugins -->
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
-        <maven-surefire-plugin.version>3.6.0</maven-surefire-plugin.version>
-        <versions-maven-plugin.version>2.22.0</versions-maven-plugin.version>
-        <maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
+        <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
+        <versions-maven-plugin.version>2.26.0</versions-maven-plugin.version>
+        <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     </properties>
 
     <distributionManagement>
