@@ -13,4 +13,3 @@ Every row has a severity and a size; keep the table ordered by severity (High, M
 
 | Issue | Severity | Size | Summary |
 | --- | --- | --- | --- |
-| [The CI workflow cannot build the project](ci-workflow-broken.md) | Low | S | JDK 21 against Java 25 POMs, and `USENAME` instead of `USERNAME` |
