@@ -2,6 +2,7 @@ package org.lisasp.swing.filechooser.jfx;
 
 import java.awt.Window;
 import java.io.File;
+import java.lang.System.Logger.Level;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -19,6 +20,8 @@ import javafx.stage.FileChooser.ExtensionFilter;
  * as {@link FileChooserFailedException}.
  */
 public class FileChooserJFX implements FileChooser {
+
+    private static final System.Logger log = System.getLogger(FileChooserJFX.class.getName());
 
     private static final long STARTUP_TIMEOUT_SECONDS = 5;
 
@@ -89,7 +92,7 @@ public class FileChooserJFX implements FileChooser {
                 try {
                     ch.setInitialDirectory(new File(dir));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    log.log(Level.WARNING, "Cannot set the initial directory " + dir, ex);
                 }
             }
             return ch;
@@ -131,7 +134,7 @@ public class FileChooserJFX implements FileChooser {
                 try {
                     ch.setInitialDirectory(new File(dir));
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    log.log(Level.WARNING, "Cannot set the initial directory " + dir, ex);
                 }
             }
             if (ff != null && ff.length > 0) {

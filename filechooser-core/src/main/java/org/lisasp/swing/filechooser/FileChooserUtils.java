@@ -2,11 +2,14 @@ package org.lisasp.swing.filechooser;
 
 import java.awt.Window;
 import java.io.File;
+import java.lang.System.Logger.Level;
 import java.util.Arrays;
 
 import org.lisasp.swing.filechooser.filefilter.SimpleFileFilter;
 
 public final class FileChooserUtils {
+
+    private static final System.Logger log = System.getLogger(FileChooserUtils.class.getName());
 
     private static FileChooser instance;
     
@@ -57,7 +60,7 @@ public final class FileChooserUtils {
                 return setBaseDir(directory);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            log.log(Level.WARNING, "Cannot use the directory of the chosen file as base directory", ex);
         }
         return false;
     }
