@@ -109,37 +109,39 @@ class SynchronousJFXCaller<T> {
                 }
             }
 
-            Stage stage = new Stage();
             try {
-                Optional<Image[]> icons = new IconConverter().getIcons(parent);
-                if (icons.isPresent()) {
-                    stage.getIcons().addAll(icons.get());
-                } else {
-                    stage.getIcons().add(new Image("/org/lisasp/swing/filechooser/jfx/empty.png"));
+                Stage stage = new Stage();
+                try {
+                    Optional<Image[]> icons = new IconConverter().getIcons(parent);
+                    if (icons.isPresent()) {
+                        stage.getIcons().addAll(icons.get());
+                    } else {
+                        stage.getIcons().add(new Image("/org/lisasp/swing/filechooser/jfx/empty.png"));
+                    }
+                    stage.setTitle("jfx-filechooser");
+                    stage.initStyle(StageStyle.UTILITY);
+                    stage.setOpacity(0);
+
+                    double fxWidth = 1.0;
+                    double fxHeight = 1.0;
+
+                    stage.setWidth(fxWidth);
+                    stage.setHeight(fxHeight);
+                    if (parent == null) {
+                        stage.centerOnScreen();
+                    } else {
+                        Point location = parent.getLocationOnScreen();
+                        Dimension size = parent.getSize();
+                        stage.setX(location.x + (size.width - fxWidth) / 2);
+                        stage.setY(location.y + (size.height - fxHeight) / 2);
+                    }
+                    stage.show();
+
+                    return callable.apply(stage);
+                } finally {
+                    stage.close();
                 }
-                stage.setTitle("jfx-filechooser");
-                stage.initStyle(StageStyle.UTILITY);
-                stage.setOpacity(0);
-
-                double fxWidth = 1.0;
-                double fxHeight = 1.0;
-
-                stage.setWidth(fxWidth);
-                stage.setHeight(fxHeight);
-                if (parent == null) {
-                    stage.centerOnScreen();
-                } else {
-                    Point location = parent.getLocationOnScreen();
-                    Dimension size = parent.getSize();
-                    stage.setX(location.x + (size.width - fxWidth) / 2);
-                    stage.setY(location.y + (size.height - fxHeight) / 2);
-                }
-                stage.show();
-
-                return callable.apply(stage);
             } finally {
-                stage.close();
-
                 // Wait until the Swing thread is blocked in setVisible():
                 modalityLatch.await();
                 // and unblock it:

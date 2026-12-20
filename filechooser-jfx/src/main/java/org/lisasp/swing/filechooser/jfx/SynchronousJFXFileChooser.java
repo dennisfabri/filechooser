@@ -118,7 +118,7 @@ class SynchronousJFXFileChooser {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
             return null;
-        } catch (Exception ex) {
+        } catch (Exception | LinkageError ex) {
             throw new FileChooserFailedException("JavaFX file dialog failed", ex);
         }
     }
