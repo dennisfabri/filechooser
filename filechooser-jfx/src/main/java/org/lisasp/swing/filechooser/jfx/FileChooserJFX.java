@@ -3,10 +3,13 @@ package org.lisasp.swing.filechooser.jfx;
 import java.awt.Window;
 import java.io.File;
 import java.lang.System.Logger.Level;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import org.lisasp.swing.filechooser.FileChooser;
 import org.lisasp.swing.filechooser.FileChooserFailedException;
@@ -25,6 +28,9 @@ public class FileChooserJFX implements FileChooser {
 
     private static final long STARTUP_TIMEOUT_SECONDS = 5;
 
+    private static final List<String> JAVAFX_PACKAGES = List.of("javafx.", "com.sun.javafx.", "com.sun.glass.",
+            "com.sun.prism.");
+
     private static boolean started;
 
     /**
@@ -40,26 +46,68 @@ public class FileChooserJFX implements FileChooser {
         if (started) {
             return;
         }
-        CountDownLatch latch = new CountDownLatch(1);
-        try {
+        log.log(Level.DEBUG, "Starting JavaFX");
+        long begin = System.nanoTime();
+        start(onStarted -> {
             Platform.setImplicitExit(false);
-            Platform.startup(latch::countDown);
-        } catch (IllegalStateException alreadyRunning) {
-            // Started elsewhere in this application
-            latch.countDown();
-        } catch (RuntimeException | LinkageError e) {
-            throw new FileChooserFailedException("JavaFX could not be started", e);
-        }
+            Platform.startup(onStarted);
+        }, Duration.ofSeconds(STARTUP_TIMEOUT_SECONDS));
+        started = true;
+        log.log(Level.DEBUG, "JavaFX started in " + Duration.ofNanos(System.nanoTime() - begin).toMillis() + " ms");
+    }
+
+    /**
+     * Runs the startup on its own thread: {@link Platform#startup} itself waits without a limit for the native toolkit
+     * and the graphics device, so the timeout has to cover the call as well. The thread is a daemon, so that a startup
+     * that never returns does not keep the application from exiting.
+     *
+     * @param startup starts JavaFX and runs the given callback once it is running
+     */
+    static void start(Consumer<Runnable> startup, Duration timeout) {
+        CountDownLatch finished = new CountDownLatch(1);
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        Thread thread = new Thread(() -> {
+            try {
+                startup.accept(finished::countDown);
+            } catch (IllegalStateException alreadyRunning) {
+                // Started elsewhere in this application
+                finished.countDown();
+            } catch (RuntimeException | Error e) {
+                failure.set(e);
+                finished.countDown();
+            }
+        }, "JavaFX startup");
+        thread.setDaemon(true);
+        thread.start();
         try {
-            if (!latch.await(STARTUP_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                throw new FileChooserFailedException(
-                        "JavaFX did not start within " + STARTUP_TIMEOUT_SECONDS + " seconds", null);
+            if (!finished.await(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+                throw startupTimedOut(thread, timeout);
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new FileChooserFailedException("Interrupted while starting JavaFX", e);
         }
-        started = true;
+        if (failure.get() != null) {
+            throw new FileChooserFailedException("JavaFX could not be started", failure.get());
+        }
+    }
+
+    /** The suppressed exceptions show where the threads taking part in the startup are stuck. */
+    private static FileChooserFailedException startupTimedOut(Thread startup, Duration timeout) {
+        FileChooserFailedException exception = new FileChooserFailedException(
+                "JavaFX did not start within " + timeout.toSeconds() + " seconds", null);
+        Thread.getAllStackTraces().forEach((thread, stack) -> {
+            if (thread == startup || Arrays.stream(stack).anyMatch(FileChooserJFX::isJavaFX)) {
+                Throwable position = new Throwable("Thread \"" + thread.getName() + "\" " + thread.getState());
+                position.setStackTrace(stack);
+                exception.addSuppressed(position);
+            }
+        });
+        return exception;
+    }
+
+    private static boolean isJavaFX(StackTraceElement frame) {
+        return JAVAFX_PACKAGES.stream().anyMatch(frame.getClassName()::startsWith);
     }
 
     @Override

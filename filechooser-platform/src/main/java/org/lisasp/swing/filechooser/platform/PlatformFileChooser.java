@@ -73,8 +73,10 @@ public final class PlatformFileChooser {
 
     /** The first JFileChooser of a session takes long to create; the Swing fallbacks then open without delay. */
     private static void preloadSwingChooser() {
+        log.log(Level.DEBUG, "Preloading the Swing file chooser");
         try {
             new JFileChooser();
+            log.log(Level.DEBUG, "Swing file chooser preloaded");
         } catch (RuntimeException e) {
             log.log(Level.WARNING, "Preloading the Swing file chooser failed", e);
         }
