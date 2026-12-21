@@ -9,7 +9,6 @@ import javax.swing.SwingUtilities;
 
 import org.lisasp.swing.filechooser.FileChooser;
 import org.lisasp.swing.filechooser.FileChooserFailedException;
-import org.lisasp.swing.filechooser.FileChooserUtils;
 import org.lisasp.swing.filechooser.SafeFileChooser;
 import org.lisasp.swing.filechooser.awt.FileChooserAwt;
 import org.lisasp.swing.filechooser.dbus.FileChooserDBus;
@@ -25,7 +24,7 @@ import org.lisasp.swing.filechooser.swing.FileChooserSwing;
  * Swing.</li>
  * </ul>
  */
-public final class PlatformFileChooser {
+final class PlatformFileChooser {
 
     private static final System.Logger log = System.getLogger(PlatformFileChooser.class.getName());
 
@@ -33,15 +32,12 @@ public final class PlatformFileChooser {
     }
 
     /**
-     * Installs the file chooser of this platform in {@link FileChooserUtils}.
+     * @return the file chooser of this platform; the Swing dialog is preloaded in the background
      */
-    public static void initialize() {
-        FileChooserUtils.initialize(create());
+    static FileChooser initialize() {
+        FileChooser fileChooser = create(System.getProperty("os.name", ""));
         SwingUtilities.invokeLater(PlatformFileChooser::preloadSwingChooser);
-    }
-
-    public static FileChooser create() {
-        return create(System.getProperty("os.name", ""));
+        return fileChooser;
     }
 
     /** Loading {@link FileChooserJFX} starts the JavaFX platform, so it is only touched on Windows. */
@@ -59,7 +55,7 @@ public final class PlatformFileChooser {
         return SafeFileChooser.builder().files(portal, awt, swing).directories(portal, awt, swing).build();
     }
 
-    /** JavaFX is started here, at application start; if that fails, only the Swing dialog is used. */
+    /** JavaFX is started here; if that fails, only the Swing dialog is used. */
     static FileChooser windows(Supplier<FileChooser> javaFx) {
         FileChooser swing = new FileChooserSwing();
         try {
