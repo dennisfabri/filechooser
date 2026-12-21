@@ -13,4 +13,3 @@ Every row has a severity and a size; keep the table ordered by severity (High, M
 | Chore | Severity | Size | Summary |
 | --- | --- | --- | --- |
 | [FileChooserUtils is a static service locator](file-chooser-utils-static.md) | Low | S | Null until initialized; holds its class monitor while a modal dialog is open |
-| [The coordinates do not say whose library this is](coordinates.md) | Low | S | `org.lisasp` coordinates in a dennisfabri repository, no tags; decide whether to align |
